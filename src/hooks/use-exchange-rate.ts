@@ -41,9 +41,18 @@ export function useExchangeRate(): ExchangeRateResult {
   // Priority: live rate → admin fallback → hardcoded fallback
   const effectiveRate = liveRate ?? dbFallbackRate ?? HARDCODED_FALLBACK;
 
+  // Single shared formatter every product card/detail page/checkout goes
+  // through — no per-product string overrides bypass this. A malformed or
+  // non-numeric price (bad data, not a bug in this function) falls back to
+  // $0.00 instead of throwing, NaN, or silently skipping conversion.
   const formatUsd = (inrAmount: number): string => {
-    const usd = inrAmount * effectiveRate;
-    return `$${usd.toFixed(2)}`;
+    const safeInr = typeof inrAmount === "number" && Number.isFinite(inrAmount) ? inrAmount : 0;
+    const usd = safeInr * effectiveRate;
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency: "USD",
+      maximumFractionDigits: 2,
+    }).format(usd);
   };
 
   return { rate: effectiveRate, isLoading, formatUsd };

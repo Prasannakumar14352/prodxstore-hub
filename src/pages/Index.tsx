@@ -248,9 +248,16 @@ function ProductCard({ product, index, statusConfig }: { product: DbProduct; ind
         <div className="flex-1" />
 
         <div className="flex items-end justify-between gap-2 mb-3">
-          {product.priceLabel?.trim() ? (
-            <span className="text-base font-bold text-foreground">{product.priceLabel}</span>
-          ) : (
+          {/* priceLabel (e.g. "Launch Price") is a small caption above the
+              price, never a substitute for it — every card's actual price
+              always goes through the same PriceTag/formatUsd conversion, so
+              a mis-entered label can't bypass currency conversion. */}
+          <div className="flex flex-col gap-0.5">
+            {product.priceLabel?.trim() && (
+              <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">
+                {product.priceLabel}
+              </span>
+            )}
             <div className="flex items-baseline gap-2 flex-wrap">
               <PriceTag inr={product.price} className="text-xl font-bold text-foreground" />
               {product.originalPrice > product.price && (
@@ -262,7 +269,7 @@ function ProductCard({ product, index, statusConfig }: { product: DbProduct; ind
                 </span>
               )}
             </div>
-          )}
+          </div>
           <WishlistToggle product={product} className="shrink-0" />
         </div>
 
