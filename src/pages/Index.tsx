@@ -37,7 +37,6 @@ import type { ProductStatusDoc } from "@/lib/api/types.ts";
 import { getVisuals, getBadgeColor, getProductTypeLabel } from "@/lib/product-visuals.ts";
 import { WishlistToggle, WishlistNavButton } from "@/components/wishlist-button.tsx";
 import { PriceTag } from "@/components/price-tag.tsx";
-import { useExchangeRate } from "@/hooks/use-exchange-rate.ts";
 import { HomepageTestimonials } from "./index/_components/homepage-testimonials.tsx";
 
 // ─── Sub-components ────────────────────────────────────────────────────────────
@@ -51,7 +50,7 @@ function Navbar() {
           <img src="https://hercules-cdn.com/file_3y9pBv81Yd6f6aK28NIgGthc" alt="ProdXStore" className="h-8 w-auto" />
         </Link>
         <nav className="hidden md:flex items-center gap-8 text-sm text-muted-foreground">
-          {["Products", "Testimonials", "FAQ", "Bundle"].map((item) => (
+          {["Products", "Testimonials", "FAQ"].map((item) => (
             <a
               key={item}
               href={`#${item.toLowerCase()}`}
@@ -83,7 +82,7 @@ function Navbar() {
           animate={{ opacity: 1, y: 0 }}
           className="md:hidden border-t border-white/5 bg-background/95 px-6 py-4 space-y-3"
         >
-          {["Products", "Testimonials", "FAQ", "Bundle"].map((item) => (
+          {["Products", "Testimonials", "FAQ"].map((item) => (
             <a
               key={item}
               href={`#${item.toLowerCase()}`}
@@ -706,10 +705,7 @@ const faqs = [
 
 export default function Index() {
   const allProducts = useQuery(api.products.list);
-  const { formatUsd } = useExchangeRate();
   const productCount = allProducts?.length ?? 0;
-  const totalPrice = allProducts?.reduce((sum, p) => sum + p.price, 0) ?? 0;
-  const bundlePrice = Math.round(totalPrice * 0.9);
 
   return (
     <div className="min-h-screen bg-background text-foreground font-sans overflow-x-hidden">
@@ -775,9 +771,6 @@ export default function Index() {
               <a href="#products">
                 Shop all products <ArrowRight className="w-4 h-4" />
               </a>
-            </Button>
-            <Button size="lg" variant="secondary" className="rounded-full px-6 md:px-8 text-sm md:text-base" asChild>
-              <a href="#bundle">View bundle deal</a>
             </Button>
           </motion.div>
 
@@ -910,48 +903,6 @@ export default function Index() {
 
       {/* ── Testimonials ──────────────────────────────────────────────────── */}
       <HomepageTestimonials />
-
-      {/* ── Bundle CTA ────────────────────────────────────────────────────── */}
-      <section id="bundle" className="py-20 px-6">
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6, ease: "easeOut" as const }}
-          className="max-w-3xl mx-auto text-center rounded-3xl border border-primary/20 bg-gradient-to-br from-primary/10 via-primary/5 to-transparent p-12 relative overflow-hidden"
-        >
-          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-64 h-32 bg-primary/20 rounded-full blur-[60px] pointer-events-none" />
-          <Badge
-            variant="outline"
-            className="mb-5 border-primary/40 bg-primary/15 text-primary text-xs font-medium px-4 py-1.5 rounded-full"
-          >
-            Limited offer — save 10%
-          </Badge>
-          <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4">
-            Get the complete{" "}
-            <span className="font-serif italic font-normal text-primary">bundle.</span>
-          </h2>
-          <p className="text-muted-foreground mb-8 max-w-lg mx-auto">
-            All {productCount > 0 ? productCount : ""} premium products. One flat price. Lifetime access to everything — current and future releases.
-          </p>
-          <div className="flex items-baseline justify-center gap-3 mb-8">
-            <span className="text-5xl font-bold text-foreground">
-              {bundlePrice > 0 ? formatUsd(bundlePrice) : "—"}
-            </span>
-            {totalPrice > 0 && (
-              <span className="text-xl text-muted-foreground line-through">
-                {formatUsd(totalPrice)}
-              </span>
-            )}
-          </div>
-          <Button size="lg" className="rounded-full px-10 gap-2 text-base" asChild>
-            <Link to="/checkout">
-              Claim bundle deal <ArrowRight className="w-4 h-4" />
-            </Link>
-          </Button>
-          <p className="mt-4 text-xs text-muted-foreground">30-day money-back guarantee. No questions asked.</p>
-        </motion.div>
-      </section>
 
       {/* ── FAQ ───────────────────────────────────────────────────────────── */}
       <section id="faq" className="py-20 max-w-2xl mx-auto px-6">
